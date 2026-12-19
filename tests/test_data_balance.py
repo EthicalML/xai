@@ -43,6 +43,19 @@ class TestImbalancePlot:
 class TestBalance:
     """Essential tests for balance function (data transformation validation)."""
 
+    def test_resampling_keeps_grouping_columns_and_values(self):
+        df = pd.DataFrame({
+            "group": pd.Categorical(["a", "a", "a", "b"]),
+            "label": [0, 0, 0, 1],
+            "feature": [10, 11, 12, 20],
+        })
+
+        result = xai.balance(df, "group", "label", upsample=1,
+                             categorical_cols=["group", "label"], plot=False)
+
+        expected = df.iloc[[0, 1, 2, 3, 3, 3]].reset_index(drop=True)
+        pd.testing.assert_frame_equal(result, expected)
+
     def test_upsampling_target_distribution(self, categorical_columns):
         """Test that balance executes successfully and returns valid data."""
         # Create known imbalanced data
