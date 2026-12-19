@@ -283,8 +283,8 @@ def balance(
         else:
             return x
 
-    tmp_df = grouped.apply(norm, include_groups=True) \
-                .reset_index(drop=True)
+    # Keep the grouping columns in the sampled rows by selecting them explicitly.
+    tmp_df = grouped[list(df.columns)].apply(norm).reset_index(drop=True)
 
     if plot:
         imbalance_plot(
